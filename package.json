@@ -1,0 +1,81 @@
+{
+  "name": "gittree",
+  "displayName": "GitTree",
+  "description": "Work with Git repositories and GitHub pull requests from a VS Code sidebar.",
+  "icon": "icon.png",
+  "version": "0.1.11",
+  "publisher": "gittree-local",
+  "engines": {
+    "vscode": "^1.117.0"
+  },
+  "categories": [
+    "SCM Providers"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "GitTree",
+      "properties": {
+        "gittree.ai.provider": {
+          "type": "string",
+          "enum": [
+            "ollama",
+            "vscode"
+          ],
+          "enumDescriptions": [
+            "Run an installed local Ollama model.",
+            "Use an AI model available through VS Code."
+          ],
+          "default": "ollama",
+          "scope": "application",
+          "description": "Model provider for GitTree AI Chat."
+        },
+        "gittree.ai.ollamaModel": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Name of an installed local Ollama model. Leave blank to select a local model automatically."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gittree-bull",
+          "title": "GitTree",
+          "icon": "media/gittree.svg"
+        }
+      ]
+    },
+    "views": {
+      "gittree-bull": [
+        {
+          "type": "webview",
+          "id": "gittree.sidebar",
+          "name": "Repository"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "test": "npm run compile && node --test test/*.test.cjs",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "^3.7.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+}
+
+body { margin: 0; padding: 12px; }
+[hidden] { display: none !important; }
+p { margin: 6px 0 10px; overflow-wrap: anywhere; }
+h2 { margin: 0 0 8px; font-size: 1em; font-weight: 600; }
+label { display: block; margin-bottom: 4px; font-weight: 600; }
+a { color: var(--vscode-textLink-foreground); }
+form { margin: 12px 0; }
+
+button, input, textarea, select {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  padding: 4px 7px;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  font: inherit;
+}
+
+input, textarea, select { width: 100%; }
+textarea { resize: vertical; display: block; }
+button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); cursor: pointer; }
+button:hover:enabled { background: var(--vscode-button-secondaryHoverBackground); }
+button:disabled { opacity: .56; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.primary:hover:enabled { background: var(--vscode-button-hoverBackground); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.repository-picker { display: flex; gap: 6px; }
+.repository-picker select { flex: 1; }
+.changes, .github { border-top: 1px solid var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, transparent)); padding-top: 10px; margin-top: 12px; }
+.changes-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.changes-heading h2 { margin: 0; }
+.connection { border-top: 1px solid var(--vscode-widget-border, var(--vscode-sideBarSectionHeader-border, transparent)); margin-top: 12px; padding-top: 10px; overflow-wrap: anywhere; }
+.connection dl { margin: 0; }
+.connection dt { color: var(--vscode-descriptionForeground); margin-bottom: 3px; }
+.connection dd { margin: 0 0 8px; }
+.connection dd:last-child { margin-bottom: 0; }
+.connection dd button { margin: 3px 0; }
+.assistant-chat { border-top: 1px solid var(--vscode-widget-border, var(--vscode-sideBarSectionHeader-border, transparent)); margin-top: 12px; padding-top: 10px; }
+.assistant-chat summary { cursor: pointer; font-weight: 600; }
+.assistant-chat form { margin: 8px 0; }
+.assistant-chat form .actions { margin-top: 6px; }
+#chat-turns { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+#chat-turns li { padding: 6px; border-bottom: 1px solid var(--vscode-widget-border, transparent); }
+#chat-turns p, #chat-action-detail { margin: 3px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#chat-proposal { border: 1px solid var(--vscode-widget-border, var(--vscode-input-border, var(--vscode-descriptionForeground))); margin: 8px 0; padding: 6px; }
+#chat-status:empty { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ul { list-style: none; margin: 0; padding: 0; }
+.file { display: flex; align-items: center; gap: 4px; margin: 3px 0; }
+.file-name { overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; flex: 1; background: transparent; color: inherit; }
+.file-name:hover:enabled { background: var(--vscode-list-hoverBackground); }
+.hint { color: var(--vscode-descriptionForeground); }
+.error { color: var(--vscode-errorForeground); }
+#commit-form button, #pull-form .actions, #status { margin-top: 8px; }
+#pull-form select, #pull-form input { margin-bottom: 8px; }
+
+#upload, #repository { margin-bottom: 12px; }
+#upload button { width: 100%; }
+#pending-link { display: block; margin-top: 6px; }
+#status:empty { display: none; }
+#repository { margin-top: 12px; }

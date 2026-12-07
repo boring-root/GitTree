@@ -1,0 +1,10 @@
+.vscode/**
+.gitignore
+media/gittree.png
+src/**
+test/**
+tsconfig.json
+package-lock.json
+*.vsix
+graphify-out/**
+**/*.map
