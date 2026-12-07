@@ -14,7 +14,7 @@ GitTree is a desktop VS Code extension for managing local Git repositories and G
 
 1. Select **Upload New Repository** at the top of GitTree. With no folder open, choose a project folder and click the button again in that workspace. With a folder open and no repository selected, the button initializes the folder. Use **Stage All** or stage the files you intend to upload individually. Review **Staged Changes** and create a commit on a named branch.
 2. Select **Upload New Repository** with the committed local repository selected. Use VS Code’s GitHub sign-in, enter a repository name, select the visibility, and confirm the destination. **Private** is the default. For a repository that already has a remote, use **Push** to update it or choose **Open Another Folder** to upload a different project.
-3. GitTree creates the repository, adds its HTTPS URL as `origin`, and pushes the current branch with upstream tracking. The confirmation includes the destination and identifies the committed history that will be uploaded.
+3. GitTree creates the repository, adds its HTTPS URL as `origin`, and uses its GitHub session to push the current branch with upstream tracking. Wait for **Repository published** before opening the repository link. The confirmation includes the destination and identifies the committed history that will be uploaded.
 4. If GitHub creates the repository and the first push fails, use **Finish Publishing** on the original branch. GitTree remembers the GitHub repository for that workspace and resumes the remote setup or push. It checks any existing `origin` against the saved destination before pushing.
 
 ## Check your GitHub connection
@@ -50,7 +50,7 @@ If you prefer a model available through VS Code, set `gittree.ai.provider` to `v
 | **Upload New Repository** asks for a commit | Stage the files to upload, enter a message, and select **Commit Staged**. Open **Upload New Repository** again to continue. |
 | AI Chat cannot reach Ollama | Open Ollama or start it with `ollama serve`, then try again. |
 | AI Chat cannot find a local Ollama model | Install `qwen2.5:3b` with `ollama pull qwen2.5:3b`, or select an already installed local model using **Choose Model**. |
-| Publishing created the repository but the push failed | Open the repository link in the sidebar to confirm the destination. Check Git credentials or connectivity, then choose **Finish Publishing** on the original branch. |
+| The repository exists on GitHub but the files are missing | Return to the original branch and click **Finish Publishing**. GitTree uploads the existing commit to the saved destination. If an earlier version is still waiting for sign-in, reload VS Code after upgrading and retry. |
 | **New Pull Request** is unavailable or GitHub rejects it | Check that the branch tracks a GitHub.com remote, its local tip matches the upstream tip, a different base branch exists, and the signed-in account can create pull requests. |
 
 ## Architecture
@@ -61,6 +61,7 @@ If you prefer a model available through VS Code, set `gittree.ai.provider` to `v
 | [`src/extension.ts`](src/extension.ts) | Registers the sidebar, tracks the selected repository, runs Git and GitHub actions, and persists unfinished publication state. |
 | [`src/git.ts`](src/git.ts) | Declares the subset of VS Code’s built-in Git API v1 that GitTree uses. |
 | [`src/github.ts`](src/github.ts) | Resolves GitHub.com remotes and calls the GitHub REST API for repository and pull request operations. |
+| [`src/githubPush.ts`](src/githubPush.ts) | Uses a GitTree GitHub session for the first HTTPS push with a credential scoped to the destination and Git process. |
 | [`src/chat.ts`](src/chat.ts) | Defines the AI prompt, supported actions, and model response validation. |
 | [`src/ollama.ts`](src/ollama.ts) | Lists installed local models and sends chat requests to Ollama over loopback. |
 | [`media/sidebar.js`](media/sidebar.js) and [`media/sidebar.css`](media/sidebar.css) | Render the sidebar, display notices, and send user actions to the extension host. |
@@ -68,7 +69,7 @@ If you prefer a model available through VS Code, set `gittree.ai.provider` to `v
 | `graphify-out/` | Local architecture-analysis output; ignored by Git and excluded from packaged VSIX files. |
 | [`SESSION_HANDOFF.md`](SESSION_HANDOFF.md) | Current-session project context, verification results, and continuation notes. |
 
-The sidebar runs in a VS Code webview. It sends actions to the extension host, which validates the selected repository and returns updated view state. Changes made through VS Code Source Control also refresh the sidebar through Git API events. VS Code supplies the GitHub authentication session. The extension host uses the token for GitHub API requests and keeps it out of the webview. Local pushes and pulls use VS Code and Git’s credential configuration.
+The sidebar runs in a VS Code webview. It sends actions to the extension host, which validates the selected repository and returns updated view state. Changes made through VS Code Source Control also refresh the sidebar through Git API events. VS Code supplies the GitHub authentication session. The extension host uses the token for GitHub API requests and the first HTTPS push. Subsequent regular pushes and pulls use VS Code and Git’s credential configuration.
 
 ## Development and release checks
 
@@ -93,6 +94,7 @@ Update the relevant sections and add a dated entry under **Change history** in t
 
 ### 2026-12-07
 
+- GitTree 0.1.12 uses the existing GitTree GitHub session for the initial HTTPS push and for **Finish Publishing**. This avoids waiting for a separate VS Code Git sign-in after the GitHub repository has already been created. Tests verified that retry reuses the existing repository and redacts credentials from errors. A real Git push to an authenticated test server verified that the first commit reached the remote and that Git set upstream tracking.
 - GitTree 0.1.11 adds **Stage All** beside **Working Tree**. It stages the listed changes in the selected repository and leaves committing and publishing as separate actions. Automated tests passed. A VS Code test verified staging new, modified, and deleted files while keeping an already-staged file and skipping an ignored file.
 - GitTree 0.1.10 adds **Choose Model** inside AI Chat for installed Ollama models, including Qwen3 8B. The picker persists the choice and clears the conversation and pending action on change. Automated tests passed. In an isolated VS Code window, both Qwen 2.5 3B and Qwen3 8B staged a test file only after approval. The first 8B proposal took about 36 seconds in the CPU-only test.
 - GitTree 0.1.9 makes local Ollama the default AI Chat provider and adds user settings for choosing another installed model or opting in to VS Code’s model provider. Automated tests passed. In an isolated VS Code window, the installed `qwen2.5:3b` model proposed staging a temporary file, and GitTree staged it only after approval.

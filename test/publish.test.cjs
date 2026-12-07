@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const Module = require('node:module');
+const { basename } = require('node:path');
 const test = require('node:test');
 
 const disposable = () => ({ dispose() {} });
@@ -51,13 +52,6 @@ test('guides repository upload, shows the account, and reviews AI chat actions',
     async addRemote(name, url) {
       adds++;
       state.remotes.push({ name, fetchUrl: url, pushUrl: url });
-    },
-    async push(remote, branch, setUpstream) {
-      assert.equal(remote, 'origin');
-      assert.equal(branch, 'refs/heads/main');
-      assert.equal(setUpstream, true);
-      pushes++;
-      if (pushes === 1) throw new Error('Temporary network failure.');
     }
   };
   const api = {
@@ -173,6 +167,26 @@ test('guides repository upload, shows the account, and reviews AI chat actions',
   try {
     Module._load = function (name, ...args) {
       if (name === 'vscode') return vscode;
+      if (name === 'node:child_process' && basename(args[0].filename) === 'githubPush.js') {
+        return {
+          execFile(executable, args, options, done) {
+            assert.equal(executable, api.git.path);
+            assert.equal(options.cwd, root.fsPath);
+            assert.deepEqual(args.slice(-4), ['push', '--set-upstream', 'origin', 'refs/heads/main']);
+            assert.ok(args.includes('--config-env=http.https://github.com/octocat/example.git.extraHeader=GITTREE_GITHUB_AUTH'));
+            assert.ok(!args.join(' ').includes('stub'));
+            assert.equal(options.env.GITTREE_GITHUB_AUTH, 'Authorization: Basic ' + Buffer.from('x-access-token:stub').toString('base64'));
+            assert.equal(options.env.GIT_TERMINAL_PROMPT, '0');
+            pushes++;
+            if (pushes === 1) {
+              done(Object.assign(new Error('git failure'), { stderr: 'fatal: Temporary network failure. stub' }));
+            } else {
+              state.HEAD.upstream = { remote: 'origin', name: 'main' };
+              done(null, '', '');
+            }
+          }
+        };
+      }
       return originalLoad.call(this, name, ...args);
     };
     const { activate } = require('../dist/extension');
@@ -227,6 +241,7 @@ test('guides repository upload, shows the account, and reviews AI chat actions',
     await waitFor(() => !UI.busy && UI.notice);
     assert.equal(UI.notice.error, true);
     assert.match(UI.notice.text, /Temporary network failure/);
+    assert.doesNotMatch(UI.notice.text, /stub/);
     assert.equal(UI.pendingUrl, 'https://github.com/octocat/example');
     assert.equal(UI.canResume, true);
     assert.equal(pending.size, 1);
@@ -244,7 +259,7 @@ test('guides repository upload, shows the account, and reviews AI chat actions',
     messages({ action: 'publish', repo: root.toString() });
     await waitFor(() => !UI.busy && folderOpens.length === 2);
     assert.deepEqual(folderOpens, [false, true]);
-    assert.equal(signIns, 1);
+    assert.equal(signIns, 2);
     assert.equal(creates, 1);
 
     authSession = { account: { label: 'teammate' }, accessToken: 'stub' };
@@ -259,7 +274,7 @@ test('guides repository upload, shows the account, and reviews AI chat actions',
 
     messages({ action: 'signIn', repo: root.toString() });
     await waitFor(() => !UI.busy && UI.githubAccount === 'octocat');
-    assert.equal(signIns, 2);
+    assert.equal(signIns, 3);
     assert.equal(creates, 1);
 
     await t.test('keeps chat proposals inert until approved and rejects stale staged content', async () => {

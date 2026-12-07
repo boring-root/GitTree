@@ -6,7 +6,7 @@ See the [GitTree project guide](PROJECT.md) for architecture, troubleshooting, d
 
 ## Install
 
-Use desktop VS Code 1.117 or later with Git installed. In VS Code, open **Extensions**, choose **… → Install from VSIX**, and select **gittree-0.1.11.vsix**. GitTree uses the bull emblem in **Extensions** and the Activity Bar. After upgrading, run **Developer: Reload Window** if prompted.
+Use desktop VS Code 1.117 or later with Git installed. In VS Code, open **Extensions**, choose **… → Install from VSIX**, and select **gittree-0.1.12.vsix**. GitTree uses the bull emblem in **Extensions** and the Activity Bar. After upgrading, run **Developer: Reload Window** if prompted.
 
 ## Ask GitTree in plain language
 
@@ -23,7 +23,7 @@ In the GitTree sidebar, **GitHub account** shows the username GitTree uses to cr
 1. Click the **GitTree** bull icon in the Activity Bar, then click **Upload New Repository** at the top of the sidebar. If VS Code asks you to open a project folder, choose one and click **Upload New Repository** again to initialize it.
 2. For a project without a commit, select **Stage All** beside **Working Tree** or **Stage** beside individual files. Review **Staged Changes**, enter a message, and select **Commit Staged**. GitTree asks for a repository-specific author name or email if Git needs one.
 3. With a committed local repository selected, click **Upload New Repository**. Sign in when prompted, enter a repository name, select **Private** or **Public**, and confirm the destination.
-4. Use the link in the sidebar to open the repository on GitHub. If GitHub creates the repository and the first push fails, the sidebar offers **Finish Publishing** and a link to the existing repository.
+4. Wait for **Repository published**, then open the repository link to see your files. If GitHub created the repository and the upload stopped, click **Finish Publishing** to send the existing commit to the same repository.
 
 ## Work in an existing repository
 

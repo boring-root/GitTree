@@ -3,7 +3,7 @@
   "displayName": "GitTree",
   "description": "Work with Git repositories and GitHub pull requests from a VS Code sidebar.",
   "icon": "icon.png",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "publisher": "gittree-local",
   "engines": {
     "vscode": "^1.117.0"

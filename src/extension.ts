@@ -3,6 +3,7 @@ import { basename, relative, sep } from 'node:path';
 import * as vscode from 'vscode';
 import { Change, GitApi, GitExtension, Repository, Status } from './git';
 import { GitHubClient, githubRepositoryLinks, githubTarget, GitHubTarget, repositoryUrl } from './github';
+import { pushPublishedBranch } from './githubPush';
 import { ChatAction, ChatInstruction, ChatTurn, chatActions, chatInstructions, maxChatInput, parseChatReply } from './chat';
 import { OllamaClient } from './ollama';
 
@@ -838,18 +839,23 @@ class GitTreeSidebar implements vscode.WebviewViewProvider, vscode.Disposable {
     this.render();
   }
 
-  private async signIn(): Promise<GitHubClient> {
+  private async githubSession(): Promise<vscode.AuthenticationSession> {
     const session = await vscode.authentication.getSession('github', githubScopes, { createIfNone: true });
     this.accountLookup++;
     this.githubAccount = session.account.label;
-    return new GitHubClient(session.accessToken);
+    return session;
+  }
+
+  private async signIn(): Promise<GitHubClient> {
+    return new GitHubClient((await this.githubSession()).accessToken);
   }
 
   private async publish(repository: Repository): Promise<void> {
     const head = repository.state.HEAD;
     if (!head?.name || !head.commit || repository.state.remotes.length || this.pending(repository)) return;
 
-    const client = await this.signIn();
+    const session = await this.githubSession();
+    const client = new GitHubClient(session.accessToken);
     const { login } = await client.currentUser();
     const name = await vscode.window.showInputBox({
       title: `New GitHub Repository for ${login}`,
@@ -880,10 +886,10 @@ class GitTreeSidebar implements vscode.WebviewViewProvider, vscode.Disposable {
     const target = await client.createRepository(name.trim(), visibility.private);
     const pending = { target, branch: head.name };
     await this.context.workspaceState.update(this.pendingKey(repository), pending);
-    await this.finishPublish(repository);
+    await this.finishPublish(repository, session);
   }
 
-  private async finishPublish(repository: Repository): Promise<void> {
+  private async finishPublish(repository: Repository, session?: vscode.AuthenticationSession): Promise<void> {
     const pending = this.pending(repository);
     if (!pending) return;
     const url = repositoryUrl(pending.target);
@@ -900,7 +906,23 @@ class GitTreeSidebar implements vscode.WebviewViewProvider, vscode.Disposable {
         throw new Error('The existing origin points to another repository.');
       }
       if (!origin) await repository.addRemote('origin', `${url}.git`);
-      await repository.push('origin', `refs/heads/${pending.branch}`, true);
+      const remoteUrl = origin?.pushUrl ?? origin?.fetchUrl ?? `${url}.git`;
+      if (/^https:\/\/github\.com\//i.test(remoteUrl)) {
+        const gitPath = this.api?.git?.path;
+        if (!gitPath) throw new Error('VS Code Git is unavailable. Reload the window and finish publishing.');
+        const credentials = session ?? await this.githubSession();
+        await this.confirmHead(repository, head);
+        const currentOrigin = repository.state.remotes.find(remote => remote.name === 'origin');
+        if ((currentOrigin?.pushUrl ?? currentOrigin?.fetchUrl) !== remoteUrl) {
+          throw new Error('The push destination changed. Check origin and try again.');
+        }
+        this.notice = { text: `Uploading committed files to ${pending.target.owner}/${pending.target.repo}…` };
+        this.render();
+        await pushPublishedBranch(gitPath, repository.rootUri.fsPath, remoteUrl, pending.branch, credentials.accessToken);
+        await repository.status();
+      } else {
+        await repository.push('origin', `refs/heads/${pending.branch}`, true);
+      }
       await this.context.workspaceState.update(this.pendingKey(repository), undefined);
       this.notice = { text: 'Repository published.', link: url };
     } catch (error) {
