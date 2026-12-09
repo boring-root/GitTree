@@ -20,6 +20,8 @@ In the GitTree sidebar, **GitHub account** shows the username GitTree uses to cr
 
 ## Create a GitHub repository
 
+See the [GitHub workflow diagrams](GITHUB_WORKFLOW.md) for the first upload and later updates.
+
 1. Click the **GitTree** bull icon in the Activity Bar, then click **Upload New Repository** at the top of the sidebar. If VS Code asks you to open a project folder, choose one and click **Upload New Repository** again to initialize it.
 2. For a project without a commit, select **Stage All** beside **Working Tree** or **Stage** beside individual files. Review **Staged Changes**, enter a message, and select **Commit Staged**. GitTree asks for a repository-specific author name or email if Git needs one.
 3. With a committed local repository selected, click **Upload New Repository**. Sign in when prompted, enter a repository name, select **Private** or **Public**, and confirm the destination.

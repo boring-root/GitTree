@@ -12,6 +12,8 @@ GitTree is a desktop VS Code extension for managing local Git repositories and G
 
 ## Publish a new GitHub repository
 
+See the [GitHub workflow diagrams](GITHUB_WORKFLOW.md) for the first upload and later updates.
+
 1. Select **Upload New Repository** at the top of GitTree. With no folder open, choose a project folder and click the button again in that workspace. With a folder open and no repository selected, the button initializes the folder. Use **Stage All** or stage the files you intend to upload individually. Review **Staged Changes** and create a commit on a named branch.
 2. Select **Upload New Repository** with the committed local repository selected. Use VS Code’s GitHub sign-in, enter a repository name, select the visibility, and confirm the destination. **Private** is the default. For a repository that already has a remote, use **Push** to update it or choose **Open Another Folder** to upload a different project.
 3. GitTree creates the repository, adds its HTTPS URL as `origin`, and uses its GitHub session to push the current branch with upstream tracking. Wait for **Repository published** before opening the repository link. The confirmation includes the destination and identifies the committed history that will be uploaded.
@@ -91,6 +93,11 @@ The initial build was verified in VS Code for initialization, diff viewing, stag
 Update the relevant sections and add a dated entry under **Change history** in the same work as each project change. Record the resulting behavior, any changed setup or compatibility requirements, and how the change was verified. Keep the quick start aligned when a user-facing workflow changes. The root [`AGENTS.md`](AGENTS.md) carries this instruction for future work in the repository.
 
 ## Change history
+
+### 2026-12-09
+
+- Embedded and visually checked PNG flowcharts in [GitHub workflow diagrams](GITHUB_WORKFLOW.md) so the diagrams display in Markdown preview and can be opened directly in VS Code.
+- Added [GitHub workflow diagrams](GITHUB_WORKFLOW.md) for the first upload, retrying an incomplete first push, and sending later changes. Checked the button labels against the sidebar and verified the documentation links.
 
 ### 2026-12-07
 
